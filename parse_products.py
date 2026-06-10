@@ -19,7 +19,6 @@ async def fetch_product_page(session, url, semaphore):
         for attempt in range(retries):
             print(f"Fetching product details: {url} (Attempt {attempt+1}/{retries})")
             try:
-                # Добавим случайную задержку перед запросом, чтобы сымитировать человека
                 await asyncio.sleep(random.uniform(2.0, 5.0))
                 async with session.get(url, timeout=20) as response:
                     if response.status == 429:
@@ -31,35 +30,23 @@ async def fetch_product_page(session, url, semaphore):
                     return html, url
             except Exception as e:
                 print(f"Error fetching {url}: {e}")
-                await asyncio.sleep(2)  # Дополнительная задержка при ошибке
+                await asyncio.sleep(2)
         return None, url
 
 def parse_product_details(html, url):
     soup = BeautifulSoup(html, 'html.parser')
-    
-    # 1. Название
     name_elem = soup.select_one('[data-qaid="product_name"]')
     name = name_elem.get_text(strip=True) if name_elem else "N/A"
-    
-    # 2. Цена
     price_elem = soup.select_one('[data-qaid="product_price"]')
     price = price_elem.get_text(strip=True) if price_elem else "N/A"
-    
-    # 3. Картинки (собираем все из указанного блока)
     image_links = []
     for img in soup.select('.cs-image-holder__image-link img'):
         img_src = img.get('src')
         if img_src:
-            # Можно очистить от превью-префиксов для получения оригинала, если нужно
-            # Но берем как есть в разметке
             image_links.append(img_src)
-    images_str = ", ".join(list(set(image_links))) # Убираем дубли
-    
-    # 4. Описание
+    images_str = ", ".join(list(set(image_links)))
     desc_elem = soup.select_one('[data-qaid="product_description"]')
     description = desc_elem.get_text(separator="\n", strip=True) if desc_elem else "N/A"
-    
-    # 5. Характеристики
     characteristics = []
     char_table = soup.select_one('table.b-product-info')
     if char_table:
@@ -72,8 +59,6 @@ def parse_product_details(html, url):
             elif len(cells) == 1:
                 characteristics.append(f"--- {cells[0].get_text(strip=True)} ---")
     chars_str = "\n".join(characteristics)
-    
-    # 6. Спецификации (файлы)
     spec_links = []
     specs_block = soup.select('ul[data-qaid="specs_block"] a')
     for a in specs_block:
@@ -96,12 +81,10 @@ async def main():
     if not os.path.exists(INPUT_CSV):
         print(f"Error: {INPUT_CSV} not found. Please run the link parser first.")
         return
-
-    # Читаем ссылки из CSV
     urls = []
     with open(INPUT_CSV, mode='r', encoding='utf-8') as f:
         reader = csv.reader(f)
-        next(reader) # Пропускаем заголовок
+        next(reader)
         for row in reader:
             if row:
                 urls.append(row[0])
@@ -127,8 +110,6 @@ async def main():
                 results_data.append(details)
             else:
                 print(f"Skipping {url} due to fetch error.")
-
-    # Сохраняем результат в XML
     root = ET.Element("Products")
     for item in results_data:
         product_elem = ET.SubElement(root, "Product")

@@ -1,16 +1,16 @@
 # PRShop Product Parser
 
-Async product parser demo for collecting product links and exporting detailed product data.
+Асинхронный парсер товарного каталога.
 
-## What it does
+## Что делает
 
-- Collects product links from category pages.
-- Handles pagination through `rel="next"`.
-- Parses product details: title, price, images, description and characteristics.
-- Exports results to XML.
-- Uses delays and retry handling for more stable scraping.
+- собирает ссылки на товары из категории;
+- проходит пагинацию;
+- загружает страницы товаров;
+- достает название, цену, изображения, описание и характеристики;
+- сохраняет результат в XML.
 
-## Stack
+## Стек
 
 - Python
 - asyncio
@@ -19,11 +19,7 @@ Async product parser demo for collecting product links and exporting detailed pr
 - CSV
 - XML
 
-## My role
-
-Implemented link discovery, async page loading, product detail extraction and XML export.
-
-## Run
+## Как запустить
 
 ```bash
 pip install -r requirements.txt
@@ -31,12 +27,8 @@ python parse_links.py
 python parse_products.py
 ```
 
-`sample_links.csv` is included as a small example of the links stage.
+`sample_links.csv` оставлен как пример результата первого этапа.
 
-## What I would improve
+## Что показывает проект
 
-- Move source URLs and output paths to config.
-- Add logging instead of console prints.
-- Add validation for required product fields.
-- Add CSV/XLSX export in addition to XML.
-- Add tests for product detail extraction.
+Проект показывает разбиение парсинга на этапы: сначала сбор ссылок, затем обработка карточек товаров и выгрузка структурированных данных.
