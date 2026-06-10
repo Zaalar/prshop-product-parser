@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.log
+logs/
+*.html
+*.rar
+*_detailed_data.csv
+*_detailed_data.xml
+product_detailed_data.xml
+products_detailed_data*
+kamery_agregaty_detailed_data*
